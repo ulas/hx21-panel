@@ -73,11 +73,17 @@ cat > /www/index.html <<'EOF'
 <title>hx21-panel</title><a href="/panel/">hx21-panel</a>
 EOF
 
-# ── 4) /ubus açık olsun (uhttpd-mod-ubus) ─────────────────────────────
+# ── 4) uhttpd: /ubus açık + kök index.html'i servis et ────────────────
+UHTTPD_DIRTY=0
 if ! uci -q get uhttpd.main.ubus_prefix >/dev/null 2>&1; then
-  uci set uhttpd.main.ubus_prefix='/ubus'
-  uci commit uhttpd
+  uci set uhttpd.main.ubus_prefix='/ubus'; UHTTPD_DIRTY=1
 fi
+# index_page içinde index.html yoksa ekle (LuCI gidince kök dizin listesi
+# göstermesin, /www/index.html yönlendirmesi devreye girsin)
+if ! uci -q get uhttpd.main.index_page 2>/dev/null | grep -qw index.html; then
+  uci add_list uhttpd.main.index_page='index.html'; UHTTPD_DIRTY=1
+fi
+[ "$UHTTPD_DIRTY" = 1 ] && uci commit uhttpd
 
 # ── 5) LuCI web arayüzünü kaldır (backend ubus/rpcd KORUNUR) ──────────
 if [ "$KEEP_LUCI" = "0" ]; then
