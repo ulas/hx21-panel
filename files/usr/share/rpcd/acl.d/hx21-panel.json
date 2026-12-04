@@ -1,0 +1,32 @@
+{
+  "hx21-panel": {
+    "description": "hx21-panel — OpenWrt yönetim arayüzü (ubus/rpcd)",
+    "read": {
+      "ubus": {
+        "system": ["board", "info"],
+        "network.interface.*": ["status"],
+        "network.device": ["status"],
+        "network.wireless": ["status"],
+        "iwinfo": ["info", "assoclist", "scan"],
+        "luci-rpc": [
+          "getNetworkDevices",
+          "getDHCPLeases",
+          "getHostHints",
+          "getWirelessDevices"
+        ],
+        "uci": ["get"]
+      },
+      "file": {
+        "/sys/class/thermal/thermal_zone*/temp": ["read"],
+        "df": ["exec"],
+        "/bin/df": ["exec"],
+        "/usr/bin/df": ["exec"]
+      }
+    },
+    "write": {
+      "ubus": {
+        "system": ["reboot"]
+      }
+    }
+  }
+}

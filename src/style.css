@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+/* ── hx21 paleti (tema ile birebir) ───────────────────────────────── */
+@theme {
+  --color-ink: #212121;
+  --color-sage: #6d9886;
+  --color-acc: #185a44; /* koyu adaçayı — birincil vurgu */
+  --color-beige: #d9cab3;
+  --color-off: #f6f6f6;
+  --color-track: #ece7dd;
+  --color-line: #e7e3db;
+  --color-panelhead: #f1eee7;
+  --color-muted: #8a8a86;
+  --color-danger: #9a5a45;
+
+  --font-sans:
+    "Mont", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --radius-card: 12px;
+}
+
+@font-face {
+  font-family: "Mont";
+  src: url("/panel/fonts/montserrat.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+}
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+  background: var(--color-off);
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* İnce kaydırma çubuğu */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #cfccc4 transparent;
+}
