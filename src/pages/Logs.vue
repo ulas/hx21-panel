@@ -54,7 +54,7 @@ onMounted(load);
       </div>
 
       <pre
-        class="max-h-[60vh] overflow-auto rounded-lg border border-line bg-ink/95 p-3 font-mono text-[11.5px] leading-relaxed text-off"
+        class="max-h-[60vh] overflow-auto rounded-lg border border-line bg-beige p-3 font-mono text-[11.5px] leading-relaxed text-ink"
       >{{ text || (loading ? "Yükleniyor…" : "(boş)") }}</pre>
     </Panel>
   </div>

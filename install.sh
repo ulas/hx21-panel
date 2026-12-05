@@ -8,7 +8,7 @@
 set -e
 
 REPO="https://raw.githubusercontent.com/ulas/hx21-panel/main"
-WWW="/www/panel"
+WWW="/www/ui"
 ACL="/usr/share/rpcd/acl.d/hx21-panel.json"
 KEEP_LUCI="${KEEP_LUCI:-0}"
 
@@ -66,13 +66,13 @@ else
 fi
 [ -f "$WWW/index.html" ] || die "Web dosyaları eksik (index.html yok)."
 
-# ── 3) kök yönlendirme: / → /panel/  (LuCI gidince kök boş kalmasın) ──
+# ── 3) kök yönlendirme: / → /ui/  (LuCI gidince kök boş kalmasın) ──
 cat > /www/index.html <<'EOF'
 <!doctype html><html lang="tr"><head><meta charset="utf-8">
-<meta http-equiv="refresh" content="0; url=/panel/">
-<script>location.replace("/panel/");</script>
+<meta http-equiv="refresh" content="0; url=/ui/">
+<script>location.replace("/ui/");</script>
 <title>hx21-panel</title></head>
-<body><a href="/panel/">hx21-panel &rarr;</a></body></html>
+<body><a href="/ui/">hx21-panel &rarr;</a></body></html>
 EOF
 
 # ── 4) uhttpd: /ubus açık + kökte index.html servis edilsin ───────────
@@ -109,5 +109,5 @@ rm -f /tmp/luci-indexcache /tmp/luci-modulecache/* 2>/dev/null || true
 /etc/init.d/uhttpd restart 2>/dev/null || true
 
 IP="$(uci -q get network.lan.ipaddr 2>/dev/null || echo 192.168.1.1)"
-say "Kurulum tamam. → http://$IP/panel/  (root şifrenle giriş)"
+say "Kurulum tamam. → http://$IP/ui/  (root şifrenle giriş)"
 [ "$KEEP_LUCI" = "0" ] && say "LuCI kaldırıldı. Geri kurmak için: sh uninstall.sh (internet gerekir)."

@@ -74,7 +74,7 @@ onMounted(detect);
         <button @click="action('stop')" :disabled="busy" class="flex items-center gap-1.5 rounded-lg border border-danger px-3 py-1.5 text-[12.5px] font-semibold text-danger hover:bg-[#fbf1ec] disabled:opacity-60"><Square class="h-3.5 w-3.5" /> Durdur</button>
         <span v-if="msg" class="self-center text-[12px] text-muted">{{ msg }}</span>
       </div>
-      <pre v-if="status" class="max-h-[45vh] overflow-auto rounded-lg border border-line bg-ink/95 p-3 font-mono text-[11.5px] leading-relaxed text-off">{{ status }}</pre>
+      <pre v-if="status" class="max-h-[45vh] overflow-auto rounded-lg border border-line bg-beige p-3 font-mono text-[11.5px] leading-relaxed text-ink">{{ status }}</pre>
       <p class="mt-3 text-[12px] text-muted">
         {{ note || "Ayrıntılı yapılandırma için Araçlar › Komut üzerinden uci / dosya düzenleyebilirsiniz." }}
       </p>

@@ -14,7 +14,9 @@ export async function pkgManager() {
 }
 
 export function installLine(pm, pkg) {
-  return pm === "apk" ? `apk add ${pkg}` : `opkg update && opkg install ${pkg}`;
+  return pm === "apk"
+    ? `apk update && apk add ${pkg}`
+    : `opkg update && opkg install ${pkg}`;
 }
 
 // config: /etc/config/<config> var mı; bin: PATH'te komut var mı

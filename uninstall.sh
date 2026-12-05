@@ -8,7 +8,7 @@
 #   SKIP_LUCI=1  → LuCI'yi geri KURMA (yalnız hx21-panel'i kaldır)
 set -e
 
-WWW="/www/panel"
+WWW="/www/ui"
 ACL="/usr/share/rpcd/acl.d/hx21-panel.json"
 SKIP_LUCI="${SKIP_LUCI:-0}"
 
@@ -26,7 +26,7 @@ say "hx21-panel dosyaları kaldırılıyor"
 rm -rf "$WWW"
 rm -f "$ACL"
 # kök yönlendirmeyi kaldır (yalnız bizim koyduğumuz redirect ise)
-if [ -f /www/index.html ] && grep -q "url=/panel/" /www/index.html 2>/dev/null; then
+if [ -f /www/index.html ] && grep -q "url=/ui/" /www/index.html 2>/dev/null; then
   rm -f /www/index.html
 fi
 

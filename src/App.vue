@@ -5,11 +5,11 @@ import TopHeader from "./components/TopHeader.vue";
 </script>
 
 <template>
-  <div v-if="auth.in" class="flex h-full">
-    <Sidebar />
-    <div class="flex min-w-0 flex-1 flex-col">
-      <TopHeader />
-      <main class="flex-1 overflow-auto">
+  <div v-if="auth.in" class="flex h-full flex-col">
+    <TopHeader />
+    <div class="flex min-h-0 flex-1">
+      <Sidebar />
+      <main class="min-w-0 flex-1 overflow-auto">
         <router-view />
       </main>
     </div>

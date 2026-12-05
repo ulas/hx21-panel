@@ -3,11 +3,12 @@ import { onMounted, onUnmounted, computed } from "vue";
 import { useRouter } from "vue-router";
 import Panel from "../components/Panel.vue";
 import Field from "../components/Field.vue";
+import RealtimeChart from "../components/RealtimeChart.vue";
 import { useDashboard } from "../lib/dashboard";
 import * as ubus from "../lib/ubus";
 import { fmtBytes, fmtUptime, fmtRate, fmtPct, fmtDateTime } from "../lib/format";
 import {
-  EthernetPort, RotateCw, Save, ScrollText, Package, ArrowDown, ArrowUp, TriangleAlert,
+  EthernetPort, RotateCw, Save, ScrollText, Package, TriangleAlert,
 } from "lucide-vue-next";
 
 const router = useRouter();
@@ -21,19 +22,15 @@ const accessDenied = computed(() => {
   return !!m && /reddedildi|denied|izin/i.test(String(m));
 });
 
-const memSegs = computed(() => {
-  const t = d.mem.total || 1;
-  const pct = (x) => (x / t) * 100;
-  return {
-    used: pct(d.mem.used),
-    cached: pct(d.mem.cached),
-    buffered: pct(d.mem.buffered),
-  };
-});
+const memBars = computed(() => [
+  { key: "used", label: "Kullanılan", val: d.mem.used, color: "var(--color-acc)" },
+  { key: "cached", label: "Önbellek", val: d.mem.cached, color: "var(--color-sage)" },
+  { key: "buffered", label: "Tampon", val: d.mem.buffered, color: "#AF946A" },
+  { key: "free", label: "Boş", val: d.mem.free, color: "#bdb6a7" },
+]);
 
-const sparkMax = computed(() =>
-  Math.max(1, ...d.traffic.hist.flatMap((h) => [h.rx, h.tx])),
-);
+const histRx = computed(() => d.traffic.hist.map((h) => h.rx));
+const histTx = computed(() => d.traffic.hist.map((h) => h.tx));
 
 function portColor(p) {
   if (!p.up) return "bg-[#cfccc4]";
@@ -84,21 +81,23 @@ async function reboot() {
       </div>
 
       <div class="mt-3">
-        <div class="mb-1 flex justify-between text-[12px]">
+        <div class="mb-2 flex justify-between text-[12px]">
           <span class="text-muted">Bellek</span>
-          <b>{{ fmtBytes(d.mem.used) }} / {{ fmtBytes(d.mem.total) }}
-            ({{ fmtPct(d.mem.used, d.mem.total) }})</b>
+          <b>{{ fmtBytes(d.mem.used) }} / {{ fmtBytes(d.mem.total) }} ({{ fmtPct(d.mem.used, d.mem.total) }})</b>
         </div>
-        <div class="flex h-2.5 overflow-hidden rounded-full bg-track">
-          <i class="h-full bg-acc" :style="{ width: memSegs.used + '%' }" />
-          <i class="h-full bg-sage" :style="{ width: memSegs.cached + '%' }" />
-          <i class="h-full bg-[#AF946A]" :style="{ width: memSegs.buffered + '%' }" />
-        </div>
-        <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11.5px] text-muted">
-          <span class="flex items-center gap-1.5"><em class="inline-block h-2.5 w-2.5 rounded-sm bg-acc" />Kullanılan <b class="text-ink">{{ fmtBytes(d.mem.used) }}</b></span>
-          <span class="flex items-center gap-1.5"><em class="inline-block h-2.5 w-2.5 rounded-sm bg-sage" />Önbellek <b class="text-ink">{{ fmtBytes(d.mem.cached) }}</b></span>
-          <span class="flex items-center gap-1.5"><em class="inline-block h-2.5 w-2.5 rounded-sm bg-[#AF946A]" />Tampon <b class="text-ink">{{ fmtBytes(d.mem.buffered) }}</b></span>
-          <span class="flex items-center gap-1.5"><em class="inline-block h-2.5 w-2.5 rounded-sm border border-line bg-track" />Boş <b class="text-ink">{{ fmtBytes(d.mem.free) }}</b></span>
+        <!-- her metrik ayrı çubuk -->
+        <div class="space-y-2">
+          <div v-for="m in memBars" :key="m.key">
+            <div class="mb-0.5 flex justify-between text-[11.5px]">
+              <span class="flex items-center gap-1.5 text-ink/80">
+                <em class="inline-block h-2.5 w-2.5 rounded-sm" :style="{ background: m.color }" />{{ m.label }}
+              </span>
+              <span class="text-muted"><b class="text-ink">{{ fmtBytes(m.val) }}</b> · {{ fmtPct(m.val, d.mem.total) }}</span>
+            </div>
+            <div class="h-2 overflow-hidden rounded-full bg-track">
+              <i class="block h-full rounded-full" :style="{ width: fmtPct(m.val, d.mem.total), background: m.color }" />
+            </div>
+          </div>
         </div>
       </div>
 
@@ -174,22 +173,8 @@ async function reboot() {
 
     <!-- 6. Canlı Trafik -->
     <Panel title="Canlı Trafik · WAN" icon-name="TrendingUp">
-      <div class="flex gap-7">
-        <div class="flex-1">
-          <div class="flex items-center gap-1.5 text-[12px] text-muted"><ArrowDown class="h-3.5 w-3.5" />İndirme</div>
-          <div class="text-[20px] font-bold">{{ fmtRate(d.traffic.rx) }}</div>
-        </div>
-        <div class="flex-1">
-          <div class="flex items-center gap-1.5 text-[12px] text-muted"><ArrowUp class="h-3.5 w-3.5" />Yükleme</div>
-          <div class="text-[20px] font-bold">{{ fmtRate(d.traffic.tx) }}</div>
-        </div>
-      </div>
-      <div class="mt-3 flex h-12 items-end gap-0.5">
-        <div v-for="(h, i) in d.traffic.hist" :key="i" class="flex-1 overflow-hidden rounded-t">
-          <div class="w-full bg-sage/80" :style="{ height: (h.rx / sparkMax) * 48 + 'px' }" />
-        </div>
-        <p v-if="!d.traffic.hist.length" class="text-[12px] text-muted">Veri toplanıyor…</p>
-      </div>
+      <RealtimeChart :rx="histRx" :tx="histTx" :height="150" />
+      <p v-if="!d.traffic.hist.length" class="mt-1 text-[12px] text-muted">Veri toplanıyor…</p>
     </Panel>
 
     <!-- 7. Bağlı İstemciler -->

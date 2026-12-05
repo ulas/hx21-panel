@@ -30,8 +30,8 @@ düzeni.
 
 ## Kurulum
 
-Uygulama `/panel/` tabanına göre derlenir (`vite.config.js` → `base`) ve
-router'da `/www/panel/` altına kurulur (uhttpd kökü `/www` olduğundan `/panel/`
+Uygulama `/ui/` tabanına göre derlenir (`vite.config.js` → `base`) ve
+router'da `/www/ui/` altına kurulur (uhttpd kökü `/www` olduğundan `/ui/`
 adresinden servis edilir).
 
 > **Önemli:** Varsayılan kurulumda **LuCI web arayüzü kaldırılır**; kaldırma
@@ -44,13 +44,13 @@ adresinden servis edilir).
 
 Router'a SSH ile bağlanıp aşağıdaki komutlardan **yalnızca ihtiyacın olanı** çalıştır.
 
-**Kurmak için** (LuCI kaldırılır, hx21-panel `/panel/` altına kurulur):
+**Kurmak için** (LuCI kaldırılır, hx21-panel `/ui/` altına kurulur):
 
 ```sh
 wget -qO- https://raw.githubusercontent.com/ulas/hx21-panel/main/install.sh | sh
 ```
 
-Kurulduktan sonra: `http://192.168.1.1/panel/` — root şifrenle giriş.
+Kurulduktan sonra: `http://192.168.1.1/ui/` — root şifrenle giriş.
 
 **Kaldırmak için** (hx21-panel kaldırılır, LuCI geri kurulur):
 
@@ -86,11 +86,11 @@ sh uninstall.sh
 
 ```sh
 npm install && npm run build                       # çıktı: dist/
-ssh root@192.168.1.1 'mkdir -p /www/panel'
-scp -r dist/* root@192.168.1.1:/www/panel/
+ssh root@192.168.1.1 'mkdir -p /www/ui'
+scp -r dist/* root@192.168.1.1:/www/ui/
 scp files/usr/share/rpcd/acl.d/hx21-panel.json root@192.168.1.1:/usr/share/rpcd/acl.d/
 ssh root@192.168.1.1 '/etc/init.d/rpcd restart; /etc/init.d/uhttpd restart'
-# → http://192.168.1.1/panel/
+# → http://192.168.1.1/ui/
 ```
 
 ### Betikler ne yapıyor?
@@ -98,16 +98,16 @@ ssh root@192.168.1.1 '/etc/init.d/rpcd restart; /etc/init.d/uhttpd restart'
 `install.sh`:
 1. Paket yöneticisini saptar (OpenWrt 25.12+ **apk**, öncesi **opkg**).
 2. Gereksinimleri kurar (eksikse): `uhttpd-mod-ubus`, `rpcd-mod-luci`, `iwinfo`.
-3. Web dosyalarını `/www/panel/` altına yazar (yerel `dist/` veya GitHub
+3. Web dosyalarını `/www/ui/` altına yazar (yerel `dist/` veya GitHub
    `dist.tar.gz`), ACL'i `/usr/share/rpcd/acl.d/` altına kurar.
-4. Kök `/` → `/panel/` yönlendirmesi ekler (`/www/index.html`).
+4. Kök `/` → `/ui/` yönlendirmesi ekler (`/www/index.html`).
 5. `/ubus` açık değilse açar (`uci set uhttpd.main.ubus_prefix=/ubus`).
 6. `KEEP_LUCI=1` değilse **LuCI web paketlerini** (`luci*`) kaldırır — backend
    (`rpcd-mod-luci`/`uhttpd-mod-ubus`/`iwinfo`) korunur.
 7. `rpcd` ve `uhttpd`'yi yeniden başlatır.
 
 `uninstall.sh`:
-1. `/www/panel/`, ACL ve kök yönlendirmeyi siler.
+1. `/www/ui/`, ACL ve kök yönlendirmeyi siler.
 2. `SKIP_LUCI=1` değilse **LuCI'yi geri kurar** (`apk add luci` / `opkg install luci`).
 3. `rpcd` ve `uhttpd`'yi yeniden başlatır.
 

@@ -67,7 +67,7 @@ onMounted(detect);
             <RefreshCw class="h-3.5 w-3.5" /> Yenile
           </button>
         </template>
-        <pre class="max-h-[50vh] overflow-auto rounded-lg border border-line bg-ink/95 p-3 font-mono text-[11.5px] leading-relaxed text-off">{{ status || "—" }}</pre>
+        <pre class="max-h-[50vh] overflow-auto rounded-lg border border-line bg-beige p-3 font-mono text-[11.5px] leading-relaxed text-ink">{{ status || "—" }}</pre>
       </Panel>
     </template>
     <div v-else class="p-10 text-center text-[13px] text-muted">Kontrol ediliyor…</div>

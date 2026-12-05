@@ -28,7 +28,7 @@ onMounted(load);
       </template>
       <p class="mb-2 text-[12.5px] text-muted">Arayüzler: <span class="font-mono text-ink">{{ devices || "—" }}</span></p>
       <h4 class="mb-1 text-[12.5px] font-semibold">Bridge VLAN tablosu</h4>
-      <pre class="max-h-[50vh] overflow-auto rounded-lg border border-line bg-ink/95 p-3 font-mono text-[11.5px] leading-relaxed text-off">{{ bridgeVlan }}</pre>
+      <pre class="max-h-[50vh] overflow-auto rounded-lg border border-line bg-beige p-3 font-mono text-[11.5px] leading-relaxed text-ink">{{ bridgeVlan }}</pre>
       <p class="mt-2 text-[12px] text-muted">
         Modern OpenWrt (DSA) VLAN'ları <code class="font-mono">network</code> yapılandırmasındaki
         <code class="font-mono">bridge-vlan</code> bölümleriyle tanımlanır. Düzenleme için Temel › Arayüzler ve Araçlar › Komut kullanın.

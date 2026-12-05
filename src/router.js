@@ -111,7 +111,7 @@ for (const g of MENU) {
 routes.push({ path: "/login", component: Login, meta: { public: true } });
 routes.push({ path: "/:pathMatch(.*)*", redirect: "/" });
 
-// Router'da /panel/ tabanıyla çakışmamak için hash history (statik servis için en güvenli).
+// Router'da /ui/ tabanıyla çakışmamak için hash history (statik servis için en güvenli).
 const router = createRouter({ history: createWebHashHistory(), routes });
 
 router.beforeEach((to) => {

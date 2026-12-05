@@ -57,7 +57,7 @@ onMounted(detect);
         </div>
       </Panel>
       <Panel title="Bağlantı Durumu (wg show)" icon-name="Activity">
-        <pre class="max-h-[45vh] overflow-auto rounded-lg border border-line bg-ink/95 p-3 font-mono text-[11.5px] leading-relaxed text-off">{{ status }}</pre>
+        <pre class="max-h-[45vh] overflow-auto rounded-lg border border-line bg-beige p-3 font-mono text-[11.5px] leading-relaxed text-ink">{{ status }}</pre>
         <p class="mt-2 text-[12px] text-muted">Peer eklemek için Temel › Arayüzler ve Araçlar › Komut (uci) kullanılır.</p>
       </Panel>
     </template>

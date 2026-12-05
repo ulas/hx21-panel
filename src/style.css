@@ -12,6 +12,8 @@
   --color-panelhead: #f1eee7;
   --color-muted: #8a8a86;
   --color-danger: #9a5a45;
+  --color-code: #2b352f; /* koyu adaçayı-kömür — log/konsol zemini (siyah değil) */
+  --color-codefg: #eef1ec; /* kod metni */
 
   --font-sans:
     "Mont", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -20,7 +22,7 @@
 
 @font-face {
   font-family: "Mont";
-  src: url("/panel/fonts/montserrat.woff2") format("woff2");
+  src: url("/ui/fonts/montserrat.woff2") format("woff2");
   font-weight: 100 900;
   font-display: swap;
 }

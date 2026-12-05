@@ -2,6 +2,7 @@
 import { ref, onMounted } from "vue";
 import Panel from "../../components/Panel.vue";
 import * as ubus from "../../lib/ubus";
+import { exec } from "../../lib/exec";
 import { RefreshCw, Wifi } from "lucide-vue-next";
 
 const devices = ref([]);
@@ -11,28 +12,50 @@ const scanning = ref(false);
 const error = ref("");
 
 async function loadDevices() {
+  error.value = "";
+  const set = new Set();
+  // 1) iwinfo devices (en güvenilir, taranabilir cihaz adları)
   try {
-    const w = await ubus.call("network.wireless", "status", {});
-    const d = [];
-    for (const radio of Object.values(w || {}))
-      for (const i of radio.interfaces || []) if (i.ifname) d.push(i.ifname);
-    devices.value = d;
-    if (d.length && !device.value) device.value = d[0];
-  } catch (e) {
-    error.value = e.message;
+    const r = await ubus.call("iwinfo", "devices", {});
+    for (const d of r.devices || []) set.add(d);
+  } catch { /* yoksay */ }
+  // 2) network.wireless status → interfaces[].ifname
+  if (!set.size) {
+    try {
+      const w = await ubus.call("network.wireless", "status", {});
+      for (const radio of Object.values(w || {}))
+        for (const i of radio.interfaces || []) {
+          const n = i.ifname || (i.config && i.config.ifname);
+          if (n) set.add(n);
+        }
+    } catch { /* yoksay */ }
   }
+  // 3) sysfs üzerinden phy80211 olan arayüzler
+  if (!set.size) {
+    try {
+      const r = await exec("sh", ["-c", "for d in /sys/class/net/*/phy80211; do [ -e \"$d\" ] && basename \"$(dirname \"$d\")\"; done"]);
+      for (const n of (r.stdout || "").split("\n").map((s) => s.trim()).filter(Boolean)) set.add(n);
+    } catch { /* yoksay */ }
+  }
+  devices.value = [...set];
+  if (devices.value.length && !device.value) device.value = devices.value[0];
+  if (!devices.value.length) error.value = "Kablosuz arayüz bulunamadı. Kablosuz etkin mi?";
 }
 
 async function scan() {
-  if (!device.value) return;
+  if (!device.value) { error.value = "Önce bir radyo/arayüz seçin."; return; }
   scanning.value = true;
   error.value = "";
   rows.value = [];
   try {
     const r = await ubus.call("iwinfo", "scan", { device: device.value });
     rows.value = (r.results || []).sort((a, b) => (b.signal || -999) - (a.signal || -999));
+    if (!rows.value.length) error.value = "Ağ bulunamadı (ya da bu arayüz taranamadı).";
   } catch (e) {
-    error.value = "Tarama başarısız: " + e.message;
+    error.value =
+      e.code === 2
+        ? "Bu arayüz taranamıyor (AP modunda olabilir). Başka bir radyo/arayüz deneyin."
+        : "Tarama başarısız: " + e.message;
   }
   scanning.value = false;
 }

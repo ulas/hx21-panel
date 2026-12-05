@@ -38,7 +38,7 @@ async function doInstall() {
     <p class="mx-auto mt-1 max-w-md text-[13px] text-muted">
       Bu özellik için <code class="rounded bg-off px-1.5 py-0.5 font-mono text-ink">{{ pkg }}</code> paketi kurulu değil.
     </p>
-    <pre class="mx-auto mt-3 max-w-md overflow-x-auto rounded-lg bg-ink/95 px-3 py-2 text-left font-mono text-[12px] text-off">{{ cmd }}</pre>
+    <pre class="mx-auto mt-3 max-w-md overflow-x-auto rounded-lg bg-beige px-3 py-2 text-left font-mono text-[12px] text-ink">{{ cmd }}</pre>
     <button
       @click="doInstall" :disabled="busy"
       class="mx-auto mt-4 flex items-center gap-2 rounded-lg bg-acc px-4 py-2 text-[13px] font-semibold text-off hover:opacity-95 disabled:opacity-60"

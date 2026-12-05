@@ -2,9 +2,9 @@ import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
 import tailwindcss from "@tailwindcss/vite";
 
-// hx21-panel, router'da /panel/ altında statik servis edilir.
+// hx21-panel, router'da /ui/ altında statik servis edilir.
 export default defineConfig({
-  base: "/panel/",
+  base: "/ui/",
   plugins: [vue(), tailwindcss()],
   build: {
     outDir: "dist",

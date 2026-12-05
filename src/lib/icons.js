@@ -48,6 +48,7 @@ import {
   Terminal,
   TriangleAlert,
   Box,
+  Ban,
 } from "lucide-vue-next";
 
 export const ICONS = {
@@ -99,6 +100,7 @@ export const ICONS = {
   Terminal,
   TriangleAlert,
   Box,
+  Ban,
   // takma adlar
   FolderShare: Share2,
 };

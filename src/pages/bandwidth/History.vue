@@ -42,7 +42,7 @@ onMounted(detect);
           </button>
         </div>
       </template>
-      <pre class="max-h-[60vh] overflow-auto rounded-lg border border-line bg-ink/95 p-3 font-mono text-[11.5px] leading-relaxed text-off">{{ out }}</pre>
+      <pre class="max-h-[60vh] overflow-auto rounded-lg border border-line bg-beige p-3 font-mono text-[11.5px] leading-relaxed text-ink">{{ out }}</pre>
     </Panel>
     <div v-else class="p-10 text-center text-[13px] text-muted">Kontrol ediliyor…</div>
   </div>
