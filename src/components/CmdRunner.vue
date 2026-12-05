@@ -55,7 +55,7 @@ async function run() {
       </div>
       <pre
         v-if="out"
-        class="mt-4 max-h-[55vh] overflow-auto rounded-lg border border-line bg-beige p-3 font-mono text-[11.5px] leading-relaxed text-ink"
+        class="mt-4 max-h-[55vh] overflow-auto rounded-lg border border-line bg-off p-3 font-mono text-[11.5px] leading-relaxed text-ink"
       >{{ out }}</pre>
     </Panel>
   </div>

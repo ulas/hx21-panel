@@ -67,6 +67,8 @@ fi
 [ -f "$WWW/index.html" ] || die "Web dosyaları eksik (index.html yok)."
 
 # ── 3) kök yönlendirme: / → /ui/  (LuCI gidince kök boş kalmasın) ──
+# eski /www/panel (önceki taban) varsa temizle
+rm -rf /www/panel 2>/dev/null || true
 cat > /www/index.html <<'EOF'
 <!doctype html><html lang="tr"><head><meta charset="utf-8">
 <meta http-equiv="refresh" content="0; url=/ui/">
@@ -83,6 +85,8 @@ uci -q get uhttpd.main.ubus_prefix >/dev/null 2>&1 || uci set uhttpd.main.ubus_p
 # kalıyor / dizin listesi çıkıyordu. Sıfırlayıp index.html'e sabitliyoruz.
 uci -q delete uhttpd.main.index_page 2>/dev/null || true
 uci add_list uhttpd.main.index_page='index.html'
+# dizin listelemeyi kapat: index.html yoksa bile kök dosya listesi göstermesin
+uci set uhttpd.main.no_dirlists='1'
 uci commit uhttpd
 
 # ── 5) LuCI web arayüzünü kaldır (backend ubus/rpcd KORUNUR) ──────────

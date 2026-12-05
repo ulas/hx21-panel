@@ -115,7 +115,7 @@ onMounted(load);
       <template #actions>
         <button class="flex items-center gap-1.5 rounded-md border border-line px-2.5 py-1 text-[11.5px] text-ink/70 hover:bg-off" @click="loadLive"><RefreshCw class="h-3.5 w-3.5" /> Yenile</button>
       </template>
-      <pre class="max-h-[40vh] overflow-auto rounded-lg border border-line bg-beige p-3 font-mono text-[11.5px] leading-relaxed text-ink">{{ liveInfo }}</pre>
+      <pre class="max-h-[40vh] overflow-auto rounded-lg border border-line bg-off p-3 font-mono text-[11.5px] leading-relaxed text-ink">{{ liveInfo }}</pre>
     </Panel>
 
     <div class="mx-auto max-w-[1120px]">

@@ -39,14 +39,14 @@ onMounted(load);
       <div class="mb-3 flex gap-2">
         <button
           class="rounded-lg px-3 py-1.5 text-[12.5px] font-medium"
-          :class="tab === 'sys' ? 'bg-beige text-ink' : 'text-ink/60 hover:bg-off'"
+          :class="tab === 'sys' ? 'bg-off text-ink' : 'text-ink/60 hover:bg-off'"
           @click="sw('sys')"
         >
           Sistem Günlüğü
         </button>
         <button
           class="rounded-lg px-3 py-1.5 text-[12.5px] font-medium"
-          :class="tab === 'kern' ? 'bg-beige text-ink' : 'text-ink/60 hover:bg-off'"
+          :class="tab === 'kern' ? 'bg-off text-ink' : 'text-ink/60 hover:bg-off'"
           @click="sw('kern')"
         >
           Çekirdek (dmesg)
@@ -54,7 +54,7 @@ onMounted(load);
       </div>
 
       <pre
-        class="max-h-[60vh] overflow-auto rounded-lg border border-line bg-beige p-3 font-mono text-[11.5px] leading-relaxed text-ink"
+        class="max-h-[60vh] overflow-auto rounded-lg border border-line bg-off p-3 font-mono text-[11.5px] leading-relaxed text-ink"
       >{{ text || (loading ? "Yükleniyor…" : "(boş)") }}</pre>
     </Panel>
   </div>

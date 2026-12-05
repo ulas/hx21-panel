@@ -24,13 +24,13 @@ onMounted(load);
       <template #actions>
         <button class="flex items-center gap-1.5 rounded-md border border-line px-2.5 py-1 text-[11.5px] text-ink/70 hover:bg-off" @click="load"><RefreshCw class="h-3.5 w-3.5" /> Yenile</button>
       </template>
-      <pre class="max-h-[32vh] overflow-auto rounded-lg border border-line bg-beige p-3 font-mono text-[11.5px] leading-relaxed text-ink">{{ v4.join('\n') || '—' }}</pre>
+      <pre class="max-h-[32vh] overflow-auto rounded-lg border border-line bg-off p-3 font-mono text-[11.5px] leading-relaxed text-ink">{{ v4.join('\n') || '—' }}</pre>
     </Panel>
     <Panel title="IPv6 Yönlendirme Tablosu" icon-name="Route">
-      <pre class="max-h-[32vh] overflow-auto rounded-lg border border-line bg-beige p-3 font-mono text-[11.5px] leading-relaxed text-ink">{{ v6.join('\n') || '—' }}</pre>
+      <pre class="max-h-[32vh] overflow-auto rounded-lg border border-line bg-off p-3 font-mono text-[11.5px] leading-relaxed text-ink">{{ v6.join('\n') || '—' }}</pre>
     </Panel>
     <Panel title="Komşu Tablosu (ARP / NDP)" icon-name="Share2">
-      <pre class="max-h-[32vh] overflow-auto rounded-lg border border-line bg-beige p-3 font-mono text-[11.5px] leading-relaxed text-ink">{{ neigh.join('\n') || '—' }}</pre>
+      <pre class="max-h-[32vh] overflow-auto rounded-lg border border-line bg-off p-3 font-mono text-[11.5px] leading-relaxed text-ink">{{ neigh.join('\n') || '—' }}</pre>
     </Panel>
   </div>
 </template>

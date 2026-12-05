@@ -47,7 +47,7 @@ onMounted(load);
         </table>
       </div>
       <h4 class="mb-1 mt-4 text-[12.5px] font-semibold">Blok cihazları</h4>
-      <pre class="max-h-[40vh] overflow-auto rounded-lg border border-line bg-beige p-3 font-mono text-[11px] leading-relaxed text-ink">{{ blocks }}</pre>
+      <pre class="max-h-[40vh] overflow-auto rounded-lg border border-line bg-off p-3 font-mono text-[11px] leading-relaxed text-ink">{{ blocks }}</pre>
     </Panel>
   </div>
 </template>

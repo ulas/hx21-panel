@@ -28,7 +28,7 @@ onBeforeUnmount(()=>clearInterval(timer));
         <button class="flex items-center gap-1.5 rounded-md border border-line px-2.5 py-1 text-[11.5px] text-ink/70 hover:bg-off" @click="load"><RefreshCw class="h-3.5 w-3.5" /> Yenile</button>
       </template>
       <p v-if="msg" class="mb-2 text-[12.5px] text-sage">{{ msg }}</p>
-      <div class="max-h-[62vh] overflow-auto rounded-lg border border-line bg-beige">
+      <div class="max-h-[62vh] overflow-auto rounded-lg border border-line bg-off">
         <div v-for="(l,i) in rows" :key="i" class="flex items-center gap-2 border-b border-[#e7ddcb] px-3 py-1 font-mono text-[11px] text-ink last:border-0">
           <span class="flex-1 whitespace-pre">{{ l }}</span>
           <button v-if="pidOf(l)" @click="kill(pidOf(l))" title="Sonlandır" class="rounded p-0.5 text-danger hover:bg-off/50"><Square class="h-3.5 w-3.5" /></button>

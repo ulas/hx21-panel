@@ -105,7 +105,7 @@ onMounted(detect);
             <button @click="loadStatus" class="flex items-center gap-1.5 rounded-md border border-line px-2.5 py-1 text-[11.5px] hover:bg-off"><RefreshCw class="h-3.5 w-3.5" /></button>
           </div>
         </template>
-        <pre class="max-h-[36vh] overflow-auto rounded-lg border border-line bg-beige p-3 font-mono text-[11.5px] leading-relaxed text-ink">{{ status || '—' }}</pre>
+        <pre class="max-h-[36vh] overflow-auto rounded-lg border border-line bg-off p-3 font-mono text-[11.5px] leading-relaxed text-ink">{{ status || '—' }}</pre>
       </Panel>
 
       <div class="mx-auto max-w-[1120px]">
