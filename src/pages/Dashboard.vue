@@ -78,6 +78,7 @@ async function reboot() {
           {{ d.sys.load.map((l) => l.toFixed(2)).join(" · ") }}
         </Field>
         <Field k="CPU Sıcaklığı">{{ d.sys.temp != null ? d.sys.temp + " °C" : "—" }}</Field>
+        <Field k="Aktif Bağlantı">{{ d.sys.conns || "—" }}</Field>
       </div>
 
       <div class="mt-3">
@@ -143,6 +144,8 @@ async function reboot() {
         <Field k="Bağlantı Süresi">{{ fmtUptime(d.wan.uptime) }}</Field>
         <Field k="RX / TX">{{ fmtBytes(d.wan.rx) }} / {{ fmtBytes(d.wan.tx) }}</Field>
         <Field k="MTU">{{ d.wan.mtu || "—" }}</Field>
+        <Field v-if="d.wan6.addr || d.wan6.prefix" k="IPv6 Adresi">{{ d.wan6.addr || "—" }}</Field>
+        <Field v-if="d.wan6.prefix" k="IPv6 Prefix (delege)">{{ d.wan6.prefix }}</Field>
       </div>
     </Panel>
 
@@ -169,6 +172,26 @@ async function reboot() {
         <Field k="BSSID">{{ r.bssid }}</Field>
         <Field k="Bağlı İstemci">{{ r.clients }}</Field>
       </div>
+      <div v-if="r.stations && r.stations.length" class="mt-3 overflow-x-auto">
+        <table class="w-full text-[12px]">
+          <thead><tr class="border-b border-line text-left text-muted">
+            <th class="py-1.5 pr-3 font-semibold">İstasyon (MAC)</th>
+            <th class="py-1.5 pr-3 font-semibold">Sinyal</th>
+            <th class="py-1.5 pr-3 font-semibold">Gürültü</th>
+            <th class="py-1.5 pr-3 font-semibold">RX</th>
+            <th class="py-1.5 font-semibold">TX</th>
+          </tr></thead>
+          <tbody>
+            <tr v-for="(s, si) in r.stations" :key="si" class="border-b border-[#f4f2ec]">
+              <td class="py-1.5 pr-3 font-mono">{{ s.mac }}</td>
+              <td class="py-1.5 pr-3">{{ s.signal != null ? s.signal + " dBm" : "—" }}</td>
+              <td class="py-1.5 pr-3">{{ s.noise != null ? s.noise + " dBm" : "—" }}</td>
+              <td class="py-1.5 pr-3">{{ s.rx ? s.rx.toFixed(0) + " Mbit/s" : "—" }}</td>
+              <td class="py-1.5">{{ s.tx ? s.tx.toFixed(0) + " Mbit/s" : "—" }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </Panel>
 
     <!-- 6. Canlı Trafik -->
@@ -186,7 +209,9 @@ async function reboot() {
               <th class="py-1.5 pr-3 font-semibold">Ad</th>
               <th class="py-1.5 pr-3 font-semibold">IP</th>
               <th class="py-1.5 pr-3 font-semibold">MAC</th>
-              <th class="py-1.5 font-semibold">Arayüz</th>
+              <th class="py-1.5 pr-3 font-semibold">Bağlantı</th>
+              <th class="py-1.5 pr-3 font-semibold">Sinyal</th>
+              <th class="py-1.5 font-semibold">Kiralama</th>
             </tr>
           </thead>
           <tbody>
@@ -194,7 +219,12 @@ async function reboot() {
               <td class="py-1.5 pr-3 font-semibold">{{ c.host }}</td>
               <td class="py-1.5 pr-3">{{ c.ip }}</td>
               <td class="py-1.5 pr-3 font-mono text-[11.5px]">{{ c.mac }}</td>
-              <td class="py-1.5">{{ c.iface }}</td>
+              <td class="py-1.5 pr-3">
+                <span class="rounded-full px-2 py-0.5 text-[10.5px] font-semibold"
+                  :class="c.wifi ? 'bg-sage/20 text-acc' : 'bg-track text-muted'">{{ c.iface }}</span>
+              </td>
+              <td class="py-1.5 pr-3">{{ c.signal != null ? c.signal + " dBm" : "—" }}</td>
+              <td class="py-1.5">{{ c.lease ? fmtUptime(c.lease) : "—" }}</td>
             </tr>
           </tbody>
         </table>

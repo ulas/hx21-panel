@@ -8,7 +8,7 @@ import * as ubus from "./ubus";
 export function useDashboard() {
   const sys = reactive({
     model: "", arch: "", firmware: "", kernel: "",
-    localtime: 0, uptime: 0, load: [0, 0, 0], temp: null,
+    localtime: 0, uptime: 0, load: [0, 0, 0], temp: null, conns: 0,
   });
   const mem = reactive({ total: 0, used: 0, free: 0, cached: 0, buffered: 0 });
   const storage = ref([]); // [{name,label,used,total}]
@@ -16,14 +16,16 @@ export function useDashboard() {
     up: false, proto: "", ip: "", gw: "", dns: [], uptime: 0, mtu: null,
     rx: 0, tx: 0, dev: "",
   });
+  const wan6 = reactive({ up: false, proto: "", addr: "", prefix: "", gw: "" });
   const lan = reactive({ ip: "", mask: "", dhcp: "", leases: 0 });
-  const radios = ref([]); // [{band,ssid,channel,width,enc,bssid,clients,up}]
+  const radios = ref([]); // [{band,ssid,channel,width,enc,bssid,clients,up,stations:[]}]
   const ports = ref([]);  // [{name,up,speed,duplex}]
-  const clients = ref([]); // [{host,ip,mac,iface}]
+  const clients = ref([]); // [{host,ip,mac,iface,signal,lease,wifi}]
   const traffic = reactive({ rx: 0, tx: 0, hist: [] });
   const errors = reactive({});
 
   let last = null; // {t, rx, tx} — hız hesabı için
+  let assoc = {};  // mac(lower) -> {signal, rx, tx} (kablosuz istasyonlar)
 
   async function loadStatic() {
     try {
@@ -79,18 +81,30 @@ export function useDashboard() {
     try {
       const w = await ubus.call("network.wireless", "status", {});
       const list = [];
+      const amap = {};
       for (const [, radio] of Object.entries(w || {})) {
         for (const iface of radio.interfaces || []) {
           const ifname = iface.ifname;
           const cfg = iface.config || {};
           let info = {};
-          let count = 0;
+          let stations = [];
           try {
             info = await ubus.call("iwinfo", "info", { device: ifname });
           } catch {}
           try {
             const al = await ubus.call("iwinfo", "assoclist", { device: ifname });
-            count = (al.results || []).length;
+            stations = (al.results || []).map((s) => {
+              const mac = (s.mac || "").toLowerCase();
+              const st = {
+                mac,
+                signal: s.signal,
+                noise: s.noise,
+                rx: (s.rx && s.rx.rate) ? s.rx.rate / 1000 : 0, // Mbit/s
+                tx: (s.tx && s.tx.rate) ? s.tx.rate / 1000 : 0,
+              };
+              amap[mac] = st;
+              return st;
+            });
           } catch {}
           const freq = info.frequency || 0;
           list.push({
@@ -100,24 +114,36 @@ export function useDashboard() {
             width: info.htmode || "",
             enc: encName(info.encryption || cfg.encryption),
             bssid: info.bssid || "—",
-            clients: count,
+            clients: stations.length,
+            stations,
             up: !!radio.up,
           });
         }
       }
       radios.value = list;
+      assoc = amap;
     } catch (e) { errors.wifi = e.message; }
   }
 
   async function loadClients() {
     try {
+      // kablosuz istasyonları güncel tut (sinyal eşlemesi için)
+      await loadWireless().catch(() => {});
       const d = await ubus.call("luci-rpc", "getDHCPLeases", {});
-      const rows = (d.dhcp_leases || []).map((l) => ({
-        host: l.hostname || "?",
-        ip: l.ipaddr,
-        mac: l.macaddr,
-        iface: "LAN",
-      }));
+      const rows = (d.dhcp_leases || []).map((l) => {
+        const mac = (l.macaddr || "").toLowerCase();
+        const st = assoc[mac];
+        return {
+          host: l.hostname || "?",
+          ip: l.ipaddr,
+          mac: l.macaddr,
+          iface: st ? "Wi-Fi" : "LAN",
+          wifi: !!st,
+          signal: st ? st.signal : null,
+          rate: st ? Math.round(Math.max(st.rx, st.tx)) : null,
+          lease: l.expires || 0,
+        };
+      });
       clients.value = rows;
       lan.leases = rows.length;
     } catch (e) { errors.clients = e.message; }
@@ -178,6 +204,24 @@ export function useDashboard() {
       wan.dns = st["dns-server"] || [];
     } catch (e) { errors.wan = e.message; }
 
+    // WAN IPv6
+    try {
+      const st6 = await ubus.call("network.interface.wan6", "status", {});
+      wan6.up = !!st6.up;
+      wan6.proto = st6.proto || "";
+      const a6 = (st6["ipv6-address"] || [])[0];
+      wan6.addr = a6 ? `${a6.address}/${a6.mask}` : "";
+      const p6 = (st6["ipv6-prefix"] || [])[0];
+      wan6.prefix = p6 ? `${p6.address}/${p6.mask}` : "";
+    } catch { /* wan6 yoksa */ }
+
+    // aktif bağlantı sayısı (conntrack)
+    try {
+      const c = await ubus.call("file", "read", { path: "/proc/sys/net/netfilter/nf_conntrack_count" });
+      const n = parseInt(c.data, 10);
+      if (!isNaN(n)) sys.conns = n;
+    } catch { /* yoksay */ }
+
     if (wan.dev) {
       try {
         const d = await ubus.call("network.device", "status", { name: wan.dev });
@@ -232,7 +276,7 @@ export function useDashboard() {
   // reactive() ile sar: iç içe ref'ler (storage/ports/radios/clients) template'te
   // otomatik unwrap olur; reactive nesneler (mem/wan/lan/traffic) aynen kalır.
   return reactive({
-    sys, mem, storage, wan, lan, radios, ports, clients, traffic, errors,
+    sys, mem, storage, wan, wan6, lan, radios, ports, clients, traffic, errors,
     start, stop,
   });
 }

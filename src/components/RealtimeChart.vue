@@ -74,12 +74,12 @@ const peakTx = computed(() => Math.max(0, ...props.tx));
   <div class="w-full">
     <div class="mb-2 flex flex-wrap gap-x-6 gap-y-1 text-[11.5px]">
       <div class="flex items-center gap-1.5">
-        <span class="h-2.5 w-2.5 rounded-sm bg-sage"></span>
+        <span class="h-2.5 w-2.5 rounded-sm" style="background:#185a44"></span>
         İndirme <b class="font-mono">{{ fmtRate(curRx) }}</b>
         <span v-if="!compact" class="text-muted">ort {{ fmtRate(avgRx) }} · tepe {{ fmtRate(peakRx) }}</span>
       </div>
       <div class="flex items-center gap-1.5">
-        <span class="h-2.5 w-2.5 rounded-sm bg-acc"></span>
+        <span class="h-2.5 w-2.5 rounded-sm" style="background:#af946a"></span>
         Yükleme <b class="font-mono">{{ fmtRate(curTx) }}</b>
         <span v-if="!compact" class="text-muted">ort {{ fmtRate(avgTx) }} · tepe {{ fmtRate(peakTx) }}</span>
       </div>
@@ -103,10 +103,10 @@ const peakTx = computed(() => Math.max(0, ...props.tx));
           x1="0" :y1="g.y" :x2="VW" :y2="g.y"
           stroke="var(--color-line)" stroke-width="1" vector-effect="non-scaling-stroke"
         />
-        <path :d="areaRx" fill="var(--color-sage)" opacity="0.18" />
-        <path :d="areaTx" fill="var(--color-acc)" opacity="0.13" />
-        <path :d="lineRx" fill="none" stroke="var(--color-sage)" stroke-width="1.6" vector-effect="non-scaling-stroke" />
-        <path :d="lineTx" fill="none" stroke="var(--color-acc)" stroke-width="1.6" vector-effect="non-scaling-stroke" />
+        <path :d="areaRx" fill="#185a44" opacity="0.16" />
+        <path :d="areaTx" fill="#af946a" opacity="0.16" />
+        <path :d="lineRx" fill="none" stroke="#185a44" stroke-width="1.8" vector-effect="non-scaling-stroke" />
+        <path :d="lineTx" fill="none" stroke="#af946a" stroke-width="1.8" vector-effect="non-scaling-stroke" />
       </svg>
     </div>
   </div>
