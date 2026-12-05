@@ -3,6 +3,7 @@ import { ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { MENU, groupForPath } from "../data/menu";
 import { icon } from "../lib/icons";
+import { board } from "../lib/system";
 import { Activity, ChevronRight, Package } from "lucide-vue-next";
 
 const route = useRoute();
@@ -28,7 +29,7 @@ function toggle(id) {
       <div class="flex h-7.5 w-7.5 items-center justify-center rounded-lg bg-acc">
         <Activity class="h-4 w-4 text-off" stroke-width="2.4" />
       </div>
-      <b class="text-[15px]">hx21-panel</b>
+      <b class="truncate text-[15px]">{{ board.hostname || "hx21-panel" }}</b>
     </div>
 
     <nav class="flex-1 overflow-auto p-2">

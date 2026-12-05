@@ -60,9 +60,7 @@ export const MENU = [
       { label: "Yönlendirme", path: "/adv/routing" },
       { label: "MultiWAN", path: "/adv/mwan", pkg: "mwan3" },
       { label: "VLAN / Switch", path: "/adv/vlan" },
-      { label: "Kablosuz (Gelişmiş)", path: "/adv/wireless" },
       { label: "Adblock", path: "/adv/adblock", pkg: "adblock" },
-      { label: "Çeşitli", path: "/adv/misc" },
     ],
   },
   {
@@ -77,19 +75,9 @@ export const MENU = [
   },
   {
     id: "qos",
-    label: "QoS",
+    label: "QoS (SQM)",
     icon: "Gauge",
-    items: [
-      { label: "SQM Ayarları", path: "/qos/sqm", pkg: "sqm-scripts" },
-      { label: "Sınıflandırma", path: "/qos/class" },
-      { label: "Grafikler", path: "/qos/graphs" },
-    ],
-  },
-  {
-    id: "access",
-    label: "Erişim Kısıtlama",
-    icon: "Lock",
-    items: [{ label: "Kurallar", path: "/access" }],
+    items: [{ label: "SQM Ayarları", path: "/qos/sqm", pkg: "sqm-scripts" }],
   },
   {
     id: "nas",
