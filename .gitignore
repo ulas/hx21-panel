@@ -2,3 +2,10 @@ node_modules/
 dist/
 .DS_Store
 *.log
+git-yonet.ps1
+git-yonet.ps1
+baslat.bat
+*.ps1
+*.bat
+*.zip
+Thumbs.db
