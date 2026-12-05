@@ -7,13 +7,19 @@ import { useDashboard } from "../lib/dashboard";
 import * as ubus from "../lib/ubus";
 import { fmtBytes, fmtUptime, fmtRate, fmtPct, fmtDateTime } from "../lib/format";
 import {
-  EthernetPort, RotateCw, Save, ScrollText, Package, ArrowDown, ArrowUp,
+  EthernetPort, RotateCw, Save, ScrollText, Package, ArrowDown, ArrowUp, TriangleAlert,
 } from "lucide-vue-next";
 
 const router = useRouter();
 const d = useDashboard();
 onMounted(() => d.start());
 onUnmounted(() => d.stop());
+
+// ubus erişim reddi (code 6) veya genel yetki hatası tespiti.
+const accessDenied = computed(() => {
+  const m = d.errors && d.errors.sys;
+  return !!m && /reddedildi|denied|izin/i.test(String(m));
+});
 
 const memSegs = computed(() => {
   const t = d.mem.total || 1;
@@ -53,6 +59,15 @@ async function reboot() {
 
 <template>
   <div class="mx-auto max-w-[1120px] p-5">
+    <div v-if="accessDenied" class="mb-4 flex items-start gap-2.5 rounded-lg border border-danger bg-[#fbf1ec] px-4 py-3 text-[12.5px] text-danger">
+      <TriangleAlert class="mt-0.5 h-4 w-4 flex-none" />
+      <div>
+        <b>ubus erişimi reddedildi.</b> Oturumun ubus izinleri yok — bu genelde ACL güncel değilken
+        veya LuCI kaldırıldıktan sonra eski oturumla girildiğinde olur. Çözüm:
+        <b>Çıkış yapıp yeniden giriş yap</b>; sorun sürerse <code class="font-mono">sh install.sh</code> ile
+        yeniden kur (ACL + rpcd yenilenir), sonra tekrar giriş yap.
+      </div>
+    </div>
     <!-- 1. Sistem -->
     <Panel title="Sistem" icon-name="Settings">
       <div class="grid grid-cols-1 gap-x-7 sm:grid-cols-2">

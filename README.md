@@ -42,31 +42,43 @@ adresinden servis edilir).
 
 ### A) GitHub'dan tek satır (önerilen)
 
-Router'a SSH ile bağlanıp:
+Router'a SSH ile bağlanıp aşağıdaki komutlardan **yalnızca ihtiyacın olanı** çalıştır.
+
+**Kurmak için** (LuCI kaldırılır, hx21-panel `/panel/` altına kurulur):
 
 ```sh
-# Kurulum (LuCI kaldırılır, hx21-panel /panel/ altına kurulur)
 wget -qO- https://raw.githubusercontent.com/ulas/hx21-panel/main/install.sh | sh
-
-# Kaldırma (hx21-panel kaldırılır, LuCI geri kurulur)
-wget -qO- https://raw.githubusercontent.com/ulas/hx21-panel/main/uninstall.sh | sh
-```
-
-LuCI'yi kaldırmadan kurmak için:
-```sh
-wget -qO- https://raw.githubusercontent.com/ulas/hx21-panel/main/install.sh | KEEP_LUCI=1 sh
 ```
 
 Kurulduktan sonra: `http://192.168.1.1/panel/` — root şifrenle giriş.
+
+**Kaldırmak için** (hx21-panel kaldırılır, LuCI geri kurulur):
+
+```sh
+wget -qO- https://raw.githubusercontent.com/ulas/hx21-panel/main/uninstall.sh | sh
+```
+
+**LuCI'yi kaldırmadan kurmak için** (ikisi bir arada çalışır):
+
+```sh
+wget -qO- https://raw.githubusercontent.com/ulas/hx21-panel/main/install.sh | KEEP_LUCI=1 sh
+```
 
 ### B) Çıkarılmış arşivden (yerel)
 
 Bu depoyu/tarball'ı routera kopyalayıp:
 
+Kurmak için:
+
 ```sh
 cd hx21-panel
-sh install.sh        # dist/ varsa onu kullanır, yoksa GitHub'dan indirir
-# kaldırma:
+sh install.sh
+```
+
+Kaldırmak için:
+
+```sh
+cd hx21-panel
 sh uninstall.sh
 ```
 

@@ -36,6 +36,10 @@ if [ "$SKIP_LUCI" = "0" ]; then
   pm_update
   if pm_add luci; then
     say "LuCI kuruldu."
+    # kök index_page'i LuCI'nin beklediği cgi-bin/luci'ye geri al
+    uci -q delete uhttpd.main.index_page 2>/dev/null || true
+    uci add_list uhttpd.main.index_page='cgi-bin/luci'
+    uci commit uhttpd
   else
     say "UYARI: LuCI kurulamadı (internet/paket deposu?). Elle: $PM install luci"
   fi

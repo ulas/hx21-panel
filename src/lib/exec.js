@@ -1,10 +1,24 @@
 import * as ubus from "./ubus";
 
-// Komut çalıştırma (rpcd `file` `exec`) ve log okuma yardımcıları.
-// exec için ilgili komutun rpcd ACL'inde izinli olması gerekir.
+// Komut çalıştırma (rpcd `file` `exec`) ve log/dosya yardımcıları.
+// Tüm komutlar tek bir /bin/sh -c yoluyla çalışır: ACL'de yalnızca /bin/sh
+// exec izni yeterli olur ve pipe/redirect gibi kabuk özellikleri kullanılabilir.
 
+function shq(s) {
+  return "'" + String(s).replace(/'/g, "'\\''") + "'";
+}
+
+// command "sh"/"/bin/sh" ise params=["-c", betik] doğrudan çalıştırılır;
+// değilse komut + argümanlar güvenli biçimde tırnaklanıp kabuğa verilir.
 export async function exec(command, params = []) {
-  const r = await ubus.call("file", "exec", { command, params });
+  let line;
+  if (command === "sh" || command === "/bin/sh") {
+    const i = params.indexOf("-c");
+    line = i >= 0 ? params[i + 1] : params.join(" ");
+  } else {
+    line = [command, ...params].map(shq).join(" ");
+  }
+  const r = await ubus.call("file", "exec", { command: "/bin/sh", params: ["-c", line] });
   return { code: r.code ?? 0, stdout: r.stdout || "", stderr: r.stderr || "" };
 }
 

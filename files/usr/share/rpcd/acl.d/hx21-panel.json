@@ -1,31 +1,34 @@
 {
   "hx21-panel": {
-    "description": "hx21-panel — OpenWrt yönetim arayüzü (ubus/rpcd)",
+    "description": "hx21-panel — OpenWrt yönetim arayüzü (tam ubus/rpcd erişimi)",
     "read": {
       "ubus": {
-        "system": ["board", "info"],
-        "network.interface.*": ["status"],
-        "network.device": ["status"],
-        "network.wireless": ["status"],
-        "iwinfo": ["info", "assoclist", "scan"],
-        "luci-rpc": [
-          "getNetworkDevices",
-          "getDHCPLeases",
-          "getHostHints",
-          "getWirelessDevices"
-        ],
-        "uci": ["get"]
+        "*": ["*"]
       },
+      "uci": ["*"],
       "file": {
-        "/sys/class/thermal/thermal_zone*/temp": ["read"],
-        "df": ["exec"],
-        "/bin/df": ["exec"],
-        "/usr/bin/df": ["exec"]
+        "/*": ["read", "list", "stat"],
+        "/bin/sh": ["exec"],
+        "/bin/*": ["exec"],
+        "/sbin/*": ["exec"],
+        "/usr/bin/*": ["exec"],
+        "/usr/sbin/*": ["exec"],
+        "/etc/init.d/*": ["exec"]
       }
     },
     "write": {
       "ubus": {
-        "system": ["reboot"]
+        "*": ["*"]
+      },
+      "uci": ["*"],
+      "file": {
+        "/*": ["write", "read", "list", "remove"],
+        "/bin/sh": ["exec"],
+        "/bin/*": ["exec"],
+        "/sbin/*": ["exec"],
+        "/usr/bin/*": ["exec"],
+        "/usr/sbin/*": ["exec"],
+        "/etc/init.d/*": ["exec"]
       }
     }
   }

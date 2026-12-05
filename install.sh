@@ -68,22 +68,22 @@ fi
 
 # ── 3) kök yönlendirme: / → /panel/  (LuCI gidince kök boş kalmasın) ──
 cat > /www/index.html <<'EOF'
-<!doctype html><meta charset="utf-8">
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
 <meta http-equiv="refresh" content="0; url=/panel/">
-<title>hx21-panel</title><a href="/panel/">hx21-panel</a>
+<script>location.replace("/panel/");</script>
+<title>hx21-panel</title></head>
+<body><a href="/panel/">hx21-panel &rarr;</a></body></html>
 EOF
 
-# ── 4) uhttpd: /ubus açık + kök index.html'i servis et ────────────────
-UHTTPD_DIRTY=0
-if ! uci -q get uhttpd.main.ubus_prefix >/dev/null 2>&1; then
-  uci set uhttpd.main.ubus_prefix='/ubus'; UHTTPD_DIRTY=1
-fi
-# index_page içinde index.html yoksa ekle (LuCI gidince kök dizin listesi
-# göstermesin, /www/index.html yönlendirmesi devreye girsin)
-if ! uci -q get uhttpd.main.index_page 2>/dev/null | grep -qw index.html; then
-  uci add_list uhttpd.main.index_page='index.html'; UHTTPD_DIRTY=1
-fi
-[ "$UHTTPD_DIRTY" = 1 ] && uci commit uhttpd
+# ── 4) uhttpd: /ubus açık + kökte index.html servis edilsin ───────────
+# ubus köprüsü
+uci -q get uhttpd.main.ubus_prefix >/dev/null 2>&1 || uci set uhttpd.main.ubus_prefix='/ubus'
+# index_page'i temizle ve index.html'e ayarla. LuCI, index_page'i
+# 'cgi-bin/luci'ye kuruyordu; LuCI gidince o dosya olmadığından kök boş
+# kalıyor / dizin listesi çıkıyordu. Sıfırlayıp index.html'e sabitliyoruz.
+uci -q delete uhttpd.main.index_page 2>/dev/null || true
+uci add_list uhttpd.main.index_page='index.html'
+uci commit uhttpd
 
 # ── 5) LuCI web arayüzünü kaldır (backend ubus/rpcd KORUNUR) ──────────
 if [ "$KEEP_LUCI" = "0" ]; then
