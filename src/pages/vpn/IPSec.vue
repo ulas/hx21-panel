@@ -1,9 +1,10 @@
 <script setup>
-import ServicePanel from "../../components/ServicePanel.vue";
+import ConfigEditor from "../../components/ConfigEditor.vue";
 </script>
 <template>
-  <ServicePanel pkg="strongswan-default" title="IPSec (strongSwan)" icon-name="Lock"
+  <ConfigEditor pkg="strongswan-default" title="IPSec (strongSwan)" icon-name="Lock"
     bin="ipsec" service="ipsec"
-    :status-cmd="'ipsec status 2>/dev/null'"
-    note="Bağlantılar /etc/ipsec.conf ve /etc/ipsec.secrets içinde tanımlanır (Araçlar › Komut)." />
+    :files="[{label:'ipsec.conf (bağlantılar)',path:'/etc/ipsec.conf'},{label:'ipsec.secrets (anahtarlar)',path:'/etc/ipsec.secrets'}]"
+    status-cmd="ipsec status 2>/dev/null; echo; ipsec statusall 2>/dev/null | head -40"
+    note="strongSwan bağlantıları ipsec.conf, kimlik bilgileri ipsec.secrets içinde tanımlanır." />
 </template>

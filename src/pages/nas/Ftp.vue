@@ -1,8 +1,10 @@
 <script setup>
-import ServicePanel from "../../components/ServicePanel.vue";
+import ConfigEditor from "../../components/ConfigEditor.vue";
 </script>
 <template>
-  <ServicePanel pkg="vsftpd" title="FTP Sunucusu (vsftpd)" icon-name="Server"
+  <ConfigEditor pkg="vsftpd" title="FTP Sunucusu (vsftpd)" icon-name="Server"
     bin="vsftpd" service="vsftpd"
-    note="FTP yapılandırması /etc/vsftpd.conf dosyasındadır (Araçlar › Komut)." />
+    :files="[{label:'/etc/vsftpd.conf',path:'/etc/vsftpd.conf'}]"
+    status-cmd="logread -e vsftpd 2>/dev/null | tail -20"
+    note="anonymous_enable, local_enable, write_enable, local_root gibi seçenekler vsftpd.conf içinde." />
 </template>

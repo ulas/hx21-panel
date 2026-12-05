@@ -22,6 +22,13 @@ import Backup from "./pages/admin/Backup.vue";
 import Firmware from "./pages/admin/Firmware.vue";
 import Cron from "./pages/admin/Cron.vue";
 import Scripts from "./pages/admin/Scripts.vue";
+import SystemSettings from "./pages/admin/SystemSettings.vue";
+import Software from "./pages/admin/Software.vue";
+import Services from "./pages/admin/Services.vue";
+import Leds from "./pages/admin/Leds.vue";
+import Routes from "./pages/status/Routes.vue";
+import Processes from "./pages/status/Processes.vue";
+import Statistics from "./pages/status/Statistics.vue";
 import Forward from "./pages/pf/Forward.vue";
 import Dmz from "./pages/pf/Dmz.vue";
 import Upnp from "./pages/pf/Upnp.vue";
@@ -53,6 +60,13 @@ const PAGES = {
   "/": Dashboard,
   "/status/devices": DeviceList,
   "/status/logs": Logs,
+  "/status/routes": Routes,
+  "/status/processes": Processes,
+  "/status/statistics": Statistics,
+  "/admin/system": SystemSettings,
+  "/admin/software": Software,
+  "/admin/services": Services,
+  "/admin/leds": Leds,
   "/tools/ping": Ping,
   "/tools/traceroute": Traceroute,
   "/tools/wifiscan": WifiScan,

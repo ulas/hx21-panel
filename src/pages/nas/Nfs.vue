@@ -1,9 +1,11 @@
 <script setup>
-import ServicePanel from "../../components/ServicePanel.vue";
+import ConfigEditor from "../../components/ConfigEditor.vue";
 </script>
 <template>
-  <ServicePanel pkg="nfs-kernel-server" title="NFS Paylaşımı" icon-name="FolderShare"
+  <ConfigEditor pkg="nfs-kernel-server" title="NFS Paylaşımı" icon-name="FolderShare"
     bin="exportfs" service="nfsd"
-    :status-cmd="'echo === /etc/exports ===; cat /etc/exports 2>/dev/null; echo; exportfs -v 2>/dev/null'"
-    note="Dışa aktarımlar /etc/exports dosyasında tanımlanır (Araçlar › Komut)." />
+    :files="[{label:'/etc/exports (dışa aktarımlar)',path:'/etc/exports'}]"
+    reload-cmd="exportfs -ra 2>/dev/null; /etc/init.d/nfsd restart 2>/dev/null"
+    status-cmd="exportfs -v 2>/dev/null; echo; cat /proc/fs/nfs/exports 2>/dev/null"
+    note="Biçim: /mnt/paylasim 192.168.1.0/24(rw,sync,no_subtree_check,no_root_squash)" />
 </template>
