@@ -4,12 +4,30 @@ import Panel from "../../components/Panel.vue";
 import PkgHint from "../../components/PkgHint.vue";
 import TimeChart from "../../components/TimeChart.vue";
 import SelectInput from "../../components/form/SelectInput.vue";
-import { checkInstalled } from "../../lib/pkg";
+import { checkInstalled, pkgManager } from "../../lib/pkg";
 import { listRrd, rrdExport, RANGES } from "../../lib/rrd";
 import { exec, readFile, writeFile } from "../../lib/exec";
-import { RefreshCw, Save } from "lucide-vue-next";
+import { RefreshCw, Save, Download } from "lucide-vue-next";
 
-const installed = ref(null);
+const COLLECTD_CONF = `BaseDir "/var/run/collectd"
+Interval 30
+LoadPlugin cpu
+LoadPlugin load
+LoadPlugin memory
+LoadPlugin interface
+LoadPlugin uptime
+LoadPlugin rrdtool
+<Plugin rrdtool>
+\tDataDir "/tmp/rrd"
+\tRRASingle true
+\tRRATimespan 3600
+\tRRATimespan 86400
+\tRRATimespan 604800
+\tRRATimespan 2678400
+</Plugin>
+`;
+
+const installed = ref(null);      // collectd kurulu mu
 const hasRrdtool = ref(true);
 const groups = ref({});
 const fileOptions = ref([]);
@@ -20,6 +38,7 @@ const loading = ref(false);
 const msg = ref("");
 const cfg = ref("");
 const showCfg = ref(false);
+const setupBusy = ref(false);
 
 function humanize(v) {
   const a = Math.abs(v);
@@ -29,18 +48,17 @@ function humanize(v) {
   if (a >= 1) return v.toFixed(0);
   return v.toFixed(2);
 }
-const fmt = computed(() => {
-  const rate = /octets|bitrate|if_/.test(file.value);
-  return (v) => humanize(v) + (rate ? "/s" : "");
-});
+const fmt = computed(() => { const rate = /octets|bitrate|if_/.test(file.value); return (v) => humanize(v) + (rate ? "/s" : ""); });
+const ready = computed(() => installed.value && hasRrdtool.value && fileOptions.value.length);
 
 async function detect() {
   installed.value = await checkInstalled({ config: "collectd", bin: "collectd" });
   if (installed.value) {
-    const r = await exec("sh", ["-c", "command -v rrdtool >/dev/null && echo 1 || echo 0"]);
-    hasRrdtool.value = (r.stdout || "").includes("1");
+    // rrdtool: mutlak yol + PATH
+    const r = await exec("sh", ["-c", "[ -x /usr/bin/rrdtool ] || command -v rrdtool >/dev/null; echo $?"]);
+    hasRrdtool.value = (r.stdout || "").trim().startsWith("0");
     await loadFiles();
-    try { cfg.value = await readFile("/etc/collectd.conf"); } catch { cfg.value = ""; }
+    try { cfg.value = await readFile("/etc/collectd.conf"); } catch { cfg.value = COLLECTD_CONF; }
   }
 }
 async function loadFiles() {
@@ -57,11 +75,8 @@ async function draw() {
   loading.value = true;
   try {
     const d = await rrdExport(file.value, null, range.value);
-    chartSeries.value = d.series.filter((s) => s.data.some((v) => v !== 0)).length
-      ? d.series
-      : d.series; // boş olsa da göster
-    if (!d.series.length) msg.value = "Bu metrik için veri yok.";
-    else msg.value = "";
+    chartSeries.value = d.series;
+    msg.value = d.series.length ? "" : "Bu metrik için veri yok.";
   } catch (e) { msg.value = "Hata: " + e.message; }
   loading.value = false;
 }
@@ -69,6 +84,24 @@ async function saveCfg() {
   try { await writeFile("/etc/collectd.conf", cfg.value); await exec("sh", ["-c", "/etc/init.d/collectd restart"]).catch(() => {}); msg.value = "collectd.conf kaydedildi ve yeniden başlatıldı."; }
   catch (e) { msg.value = "Hata: " + e.message; }
 }
+
+// Tek tıkla: gerekli paketleri kur + collectd.conf yaz + başlat
+async function setup() {
+  setupBusy.value = true; msg.value = "Paketler kuruluyor… (birkaç dakika sürebilir)";
+  try {
+    const pm = await pkgManager();
+    const pkgs = "collectd collectd-mod-rrdtool collectd-mod-cpu collectd-mod-interface collectd-mod-memory collectd-mod-load collectd-mod-uptime rrdtool1";
+    const inst = pm === "apk" ? `apk update && apk add ${pkgs}` : `opkg update && opkg install ${pkgs}`;
+    await exec("sh", ["-c", inst]);
+    await exec("sh", ["-c", "mkdir -p /tmp/rrd"]);
+    await writeFile("/etc/collectd.conf", COLLECTD_CONF);
+    await exec("sh", ["-c", "/etc/init.d/collectd enable; /etc/init.d/collectd restart"]);
+    msg.value = "Kuruldu ve başlatıldı. Veri birikmesi için ~1 dakika bekleyip 'Yenile'ye basın.";
+    await detect();
+  } catch (e) { msg.value = "Kurulum hatası: " + e.message; }
+  setupBusy.value = false;
+}
+
 watch([file, range], draw);
 onMounted(detect);
 </script>
@@ -76,9 +109,21 @@ onMounted(detect);
 <template>
   <div class="mx-auto max-w-[1120px] p-5">
     <PkgHint v-if="installed === false" pkg="collectd-mod-rrdtool" title="İstatistikler (collectd + RRD)" @installed="detect" />
+
     <template v-else-if="installed">
-      <div v-if="!hasRrdtool" class="mb-3 rounded-lg border border-danger bg-[#fbf1ec] px-4 py-2.5 text-[12.5px] text-danger">
-        <b>rrdtool</b> kurulu değil. Grafikler için gerekli: <code class="font-mono">opkg install rrdtool1</code> (veya apk) ve <code class="font-mono">collectd-mod-rrdtool</code>.
+      <!-- kurulum/başlat kartı: rrdtool yok veya veri yoksa -->
+      <div v-if="!hasRrdtool || !fileOptions.length" class="mb-4 rounded-xl border border-line bg-white p-5">
+        <h3 class="text-[15px] font-semibold">İstatistik toplama hazır değil</h3>
+        <p class="mt-1 text-[13px] text-muted">
+          <template v-if="!hasRrdtool"><b>rrdtool</b> ve RRD eklentisi eksik. </template>
+          <template v-else>Henüz <b>/tmp/rrd</b> altında veri yok (collectd rrdtool eklentisiyle çalışmalı). </template>
+          Aşağıdaki düğme gerekli paketleri kurar, çalışan bir <code class="font-mono">collectd.conf</code> yazar ve servisi başlatır.
+        </p>
+        <button @click="setup" :disabled="setupBusy"
+          class="mt-3 flex items-center gap-2 rounded-lg bg-acc px-4 py-2 text-[13px] font-semibold text-off hover:opacity-95 disabled:opacity-60">
+          <Download class="h-4 w-4" /> {{ setupBusy ? "Kuruluyor…" : "Kur ve Başlat" }}
+        </button>
+        <p v-if="msg" class="mt-3 text-[12.5px] text-sage">{{ msg }}</p>
       </div>
 
       <Panel title="İstatistik Grafiği" icon-name="TrendingUp">
@@ -86,14 +131,14 @@ onMounted(detect);
           <div class="flex items-center gap-2">
             <div class="w-56"><SelectInput v-model="file" :options="fileOptions" /></div>
             <div class="w-36"><SelectInput v-model="range" :options="RANGES.map(r=>({value:r.value,label:r.label}))" /></div>
-            <button class="flex items-center gap-1.5 rounded-md border border-line px-2.5 py-1 text-[11.5px] text-ink/70 hover:bg-off" @click="draw">
+            <button class="flex items-center gap-1.5 rounded-md border border-line px-2.5 py-1 text-[11.5px] text-ink/70 hover:bg-off" @click="loadFiles">
               <RefreshCw class="h-3.5 w-3.5" :class="loading ? 'animate-spin' : ''" /> Yenile
             </button>
           </div>
         </template>
-        <TimeChart v-if="chartSeries.length" :series="chartSeries" :format="fmt" :height="260" />
-        <p v-else class="py-8 text-center text-[13px] text-muted">
-          {{ fileOptions.length ? (msg || "Metrik seçin.") : "RRD verisi yok. collectd'nin rrdtool eklentisi veri toplamaya başlamalı (/tmp/rrd)." }}
+        <TimeChart v-if="ready && chartSeries.length" :series="chartSeries" :format="fmt" :height="280" />
+        <p v-else class="py-10 text-center text-[13px] text-muted">
+          {{ fileOptions.length ? (msg || "Metrik seçin.") : "Veri bekleniyor — yukarıdan kurulumu tamamlayın." }}
         </p>
       </Panel>
 
@@ -104,10 +149,9 @@ onMounted(detect);
             <button v-if="showCfg" @click="saveCfg" class="flex items-center gap-1.5 rounded-md bg-acc px-3 py-1 text-[11.5px] font-semibold text-off hover:opacity-95"><Save class="h-3.5 w-3.5" /> Kaydet</button>
           </div>
         </template>
-        <textarea v-if="showCfg" v-model="cfg" rows="14" spellcheck="false"
+        <textarea v-if="showCfg" v-model="cfg" rows="16" spellcheck="false"
           class="w-full rounded-lg border border-line bg-off px-3 py-2 font-mono text-[12px] leading-relaxed outline-none focus:border-sage"></textarea>
-        <p v-else class="text-[12.5px] text-muted">collectd eklentilerini (cpu, memory, interface, load, df…) <code class="font-mono">/etc/collectd.conf</code> üzerinden yönetin. Her eklenti <code class="font-mono">/tmp/rrd</code> altında RRD üretir ve yukarıda grafiklenir.</p>
-        <p v-if="msg" class="mt-2 text-[12.5px] text-sage">{{ msg }}</p>
+        <p v-else class="text-[12.5px] text-muted">collectd eklentileri <code class="font-mono">/etc/collectd.conf</code> üzerinden yönetilir; her eklenti <code class="font-mono">/tmp/rrd</code> altında RRD üretir.</p>
       </Panel>
     </template>
     <div v-else class="p-10 text-center text-[13px] text-muted">Kontrol ediliyor…</div>
