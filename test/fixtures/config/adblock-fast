@@ -1,0 +1,24 @@
+config adblock-fast 'config'
+	option enabled '0'
+	list allowed_domain 'cdn.jsdelivr.net'
+	option allow_non_ascii '0'
+	option canary_domains_icloud '0'
+	option canary_domains_mozilla '0'
+	option compressed_cache '0'
+	option compressed_cache_dir '/etc'
+	option config_update_enabled '0'
+	option config_update_url 'https://cdn.jsdelivr.net/gh/openwrt/packages/net/adblock-fast/files/adblock-fast.config.update'
+	option curl_additional_param ''
+	option curl_max_file_size '30000000'
+
+config file_url
+	option name 'Hagezi - Pro'
+	option url 'https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/wildcard/pro-onlydomains.txt'
+	option action 'block'
+	option enabled '1'
+
+config file_url
+	option name 'OISD - Big'
+	option url 'https://big.oisd.nl/'
+	option action 'block'
+	option enabled '0'

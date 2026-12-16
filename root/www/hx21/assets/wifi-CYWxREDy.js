@@ -1,0 +1,1 @@
+import{t as e}from"./index-CNw0fCKX.js";const i=[["sae-mixed",e("WPA2/WPA3 karışık (önerilen)")],["sae","WPA3"],["psk2","WPA2"],["psk-mixed",e("WPA/WPA2 (eski cihazlar)")],["none",e("Şifresiz (açık ağ)")]];export{i as E};

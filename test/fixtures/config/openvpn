@@ -1,0 +1,7 @@
+
+config openvpn 'sample_client'
+	option enabled '0'
+	option client '1'
+	option dev 'tun'
+	option proto 'udp'
+	list remote 'my_server_1 1194'

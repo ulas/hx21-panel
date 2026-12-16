@@ -1,0 +1,29 @@
+#!/bin/sh /etc/rc.common
+# hx21-panel: kaydedilen enerji ayarlarını açılışta uygular.
+
+START=99
+
+apply_governor() {
+	local gov
+	gov="$(uci -q get hx21.power.governor)"
+	[ -n "$gov" ] || return 0
+	for p in /sys/devices/system/cpu/cpufreq/policy*; do
+		[ -w "$p/scaling_governor" ] && echo "$gov" > "$p/scaling_governor"
+	done
+}
+
+leds_off() {
+	for l in /sys/class/leds/*; do
+		[ -w "$l/trigger" ] && echo none > "$l/trigger"
+		[ -w "$l/brightness" ] && echo 0 > "$l/brightness"
+	done
+}
+
+EXTRA_COMMANDS="leds_off"
+EXTRA_HELP="	leds_off	Tüm LED'leri söndür"
+
+start() {
+	apply_governor
+	[ "$(uci -q get hx21.power.leds_off)" = "1" ] && leds_off
+	return 0
+}

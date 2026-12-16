@@ -1,0 +1,123 @@
+{
+	"unauthenticated": {
+		"description": "hx21-panel giriş ekranı: cihaz adı",
+		"read": {
+			"ubus": {
+				"hx21": [
+					"name"
+				]
+			}
+		}
+	},
+	"hx21": {
+		"description": "hx21-panel yönetim arayüzü",
+		"read": {
+			"ubus": {
+				"session": [
+					"access",
+					"destroy"
+				],
+				"hx21": [
+					"name",
+					"caps",
+					"ping",
+					"status",
+					"traffic",
+					"ports",
+					"clients",
+					"statics",
+					"wifi_get",
+					"wifi_scan",
+					"guest_get",
+					"lan_get",
+					"wan_get",
+					"portfw_list",
+					"system_get",
+					"services",
+					"logs",
+					"power_get",
+					"diag",
+					"schema",
+					"cfg_get",
+					"iface_list",
+					"net_tables",
+					"rt_wireless",
+					"rt_system",
+					"adblock_status",
+					"processes",
+					"storage",
+					"file_get",
+					"leds_info",
+					"pkg_list",
+					"job_status",
+					"pkg_upgradable",
+					"pkg_info",
+					"uci_files",
+					"uci_show",
+					"wg_list",
+					"ovpn_list",
+					"ddns_status",
+					"ddns_log",
+					"upnp_status"
+				]
+			}
+		},
+		"write": {
+			"ubus": {
+				"hx21": [
+					"client_block",
+					"static_set",
+					"static_del",
+					"wifi_set",
+					"guest_set",
+					"lan_set",
+					"wan_set",
+					"apply_confirm",
+					"apply_revert",
+					"portfw_set",
+					"portfw_del",
+					"system_set",
+					"password_set",
+					"service_action",
+					"backup",
+					"restore",
+					"reboot",
+					"factory_reset",
+					"power_set",
+					"cfg_set",
+					"cfg_del",
+					"cfg_move",
+					"iface_action",
+					"wifi_join",
+					"proc_kill",
+					"block_mount",
+					"file_set",
+					"job_start",
+					"fw_check",
+					"fw_clear",
+					"ui_set",
+					"client_name",
+					"mac_lookup",
+					"uci_edit",
+					"uci_delsec",
+					"wg_keygen",
+					"wg_pubkey",
+					"wg_create",
+					"wg_delete",
+					"wg_conf",
+					"ovpn_import",
+					"ovpn_file",
+					"ovpn_delete"
+				]
+			},
+			"file": {
+				"/tmp/hx21-firmware.bin": [
+					"write"
+				]
+			},
+			"cgi-io": [
+				"upload"
+			]
+		}
+	}
+}
